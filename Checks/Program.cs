@@ -1,0 +1,34 @@
+using System;
+using LastEmber.Simulation;
+
+class Checks
+{
+    static void Expect(bool valid, string rule)
+    {
+        if (!valid) throw new Exception(rule);
+        Console.WriteLine("PASS " + rule);
+    }
+
+    static void Main()
+    {
+        var run = new Evacuation();
+        run.Advance(500, true);
+        Expect(run.SecondsLeft == 1080, "pause preserves all 18 minutes");
+        for (int flags = 0; flags < 7; flags++)
+            Expect(!run.TryDepart((flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, 6),
+                "incomplete train blocked, readiness mask " + flags);
+        Expect(!run.TryDepart(true, true, true, 0), "empty train blocked");
+        run.Advance(1079, false);
+        Expect(run.TryDepart(true, true, true, 5), "last second departure");
+        run.Advance(20, false);
+        Expect(!run.TryDepart(true, true, true, 9) && run.Rescued == 5 &&
+               run.Result == Outcome.Escaped, "final passenger count is frozen");
+        foreach (int elapsed in new[] { 1080, 2000 })
+        {
+            var late = new Evacuation();
+            late.Advance(elapsed, false);
+            Expect(late.SecondsLeft == 0 && late.Result == Outcome.Lost &&
+                !late.TryDepart(true, true, true, 6), "storm blocks departure at " + elapsed);
+        }
+    }
+}
