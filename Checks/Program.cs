@@ -11,6 +11,13 @@ class Checks
 
     static void Main()
     {
+        Expect(Snowfield.Shapes.Length > 10 && Snowfield.Shapes[0].Width == Snowfield.Width &&
+               Snowfield.Shapes[0].Height == Snowfield.Height, "snowfield has a full-size ground and landmarks");
+        Expect(Snowfield.Zoom(30, 1) == 27 && Snowfield.Zoom(10, 20) == 10 &&
+               Snowfield.Zoom(40, -20) == 40, "camera zoom direction and limits");
+        Expect(Snowfield.ClampCenter(100, 120, 30) == 30 &&
+               Snowfield.ClampCenter(-100, 80, 10) == -30 &&
+               Snowfield.ClampCenter(12, 80, 50) == 0, "camera stays within map or centers an oversized view");
         var tank = new FuelTransfer(stock: 3, capacity: 2);
         var a = tank.AssignCarrier();
         var b = tank.AssignCarrier();

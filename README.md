@@ -34,3 +34,18 @@ Git and internet access on first import to fetch
 Use **Tools → Last Ember → Check fuel transfer** to build the porter configuration
 and exercise both action callbacks on a temporary object. This checks the
 pickup and delivery effects without running the planner or requiring a scene.
+
+## Snowfield and camera
+
+For an offline visual preview, open `Preview/index.html` in a browser. Drag to
+pan, scroll to zoom, use WASD or arrow keys to move, and use Reset view to
+return to the starting view. The preview uses the same map coordinates and
+colors as the Unity snowfield.
+
+In Unity, choose **Tools → Last Ember → Open snowfield**, then enter Play mode.
+Drag with the left mouse button or use WASD / arrow keys to pan; scroll to zoom.
+The view is bounded by the map and centers on an axis when the viewport is
+larger than the map. Save the generated scene if you want to keep it. The camera
+uses Unity's legacy Input Manager (enable it or Both in Active Input Handling).
+The snowfield is a visual prototype and is not yet connected to the simulation.
+Unity import, rendering, and input have not been verified in an editor.

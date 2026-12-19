@@ -1,1 +1,40 @@
-<html>local check</html>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Ember — Snowfield</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#263b40;color:#eaf2ef}header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.4rem;background:#182b30}h1{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;margin:0}p{margin:.3rem 0 0;color:#b7ccca;font-size:.85rem}button{border:1px solid #829d9b;background:#314c50;color:#fff;border-radius:4px;padding:.5rem .8rem;cursor:pointer}main{height:calc(100vh - 78px);min-height:300px;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.legend{position:absolute;bottom:1rem;left:1rem;background:#1c3438df;padding:.7rem 1rem;border-radius:4px;font-size:.8rem;line-height:1.5;pointer-events:none}@media(max-width:600px){header{padding:.7rem}main{height:calc(100vh - 72px)}}
+</style>
+<header><div><h1>Last Ember / Snowfield</h1><p>Polar rail depot · offline map preview</p></div><button id="reset">Reset view</button></header>
+<main><canvas id="map" aria-label="Snowfield map. Drag to pan; use the mouse wheel to zoom."></canvas><div class="legend">Drag to pan · scroll to zoom<br>WASD / arrow keys to move</div></main>
+<script>
+// Kept in the same draw order and world coordinates as Assets/Simulation/Snowfield.cs.
+const shapes = [
+[0,0,120,80,'#dce9e9'],[-33,25,40,12,'#e8f2f0'],[35,-25,43,13,'#e8f2f0'],
+[0,-7,120,12,'#c4d5d5'],[0,-9,120,.7,'#778f95'],[0,-5,120,.7,'#778f95'],
+[-24,9,22,14,'#8caaa9'],[-24,10,24,10,'#577b80'],[-24,14,24,2,'#f4f7ef'],
+[6,10,14,12,'#a6b8af'],[6,13,16,7,'#6b8988'],[6,16,16,1.5,'#f4f7ef'],
+[28,-7,25,6,'#566f75'],[28,-5,25,1.5,'#f0f5ef'],[14,-7,5,6,'#bd8062'],
+[-48,25,5,5,'#71928d'],[-39,31,4,4,'#71928d'],[40,27,6,6,'#71928d'],[49,20,4,4,'#71928d'],[-46,-27,6,6,'#71928d'],[-36,-31,4,4,'#71928d'],[48,-28,5,5,'#71928d']];
+const canvas=document.querySelector('#map'), ctx=canvas.getContext('2d');
+let x=0,y=0,zoom=30,drag=null,keys=new Set(),last=0;
+function clamp(v,limit){return Math.max(-limit,Math.min(limit,v))}
+function draw(){
+ const rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+ if(canvas.width!==Math.round(rect.width*dpr)||canvas.height!==Math.round(rect.height*dpr)){canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr)}
+ const scale=canvas.height/(2*zoom), aspect=canvas.width/canvas.height;
+ x=clamp(x,Math.max(0,60-zoom*aspect)); y=clamp(y,Math.max(0,40-zoom));
+ ctx.fillStyle='#526b73';ctx.fillRect(0,0,canvas.width,canvas.height);
+ for(const [sx,sy,w,h,color] of shapes){ctx.fillStyle=color;ctx.fillRect(canvas.width/2+(sx-x-w/2)*scale,canvas.height/2-(sy-y+h/2)*scale,w*scale,h*scale)}
+}
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(10,Math.min(40,zoom-Math.sign(e.deltaY)*-3));draw()},{passive:false});
+canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const unit=2*zoom/canvas.getBoundingClientRect().height;x-=(e.clientX-drag[0])*unit;y+=(e.clientY-drag[1])*unit;drag=[e.clientX,e.clientY];draw()});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+document.querySelector('#reset').onclick=()=>{x=0;y=0;zoom=30;draw()};
+window.addEventListener('keydown',e=>{if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();keys.add(e.key)}});window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>keys.clear());window.addEventListener('resize',draw);
+function tick(t){const dt=last?Math.min((t-last)/1000,.1):0;last=t;const speed=zoom*dt;x+=((keys.has('d')||keys.has('ArrowRight'))-(keys.has('a')||keys.has('ArrowLeft')))*speed;y+=((keys.has('w')||keys.has('ArrowUp'))-(keys.has('s')||keys.has('ArrowDown')))*speed;if(keys.size)draw();requestAnimationFrame(tick)}
+draw();requestAnimationFrame(tick);
+</script>
+</html>
