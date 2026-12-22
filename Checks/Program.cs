@@ -18,6 +18,22 @@ class Checks
         Expect(Snowfield.ClampCenter(100, 120, 30) == 30 &&
                Snowfield.ClampCenter(-100, 80, 10) == -30 &&
                Snowfield.ClampCenter(12, 80, 50) == 0, "camera stays within map or centers an oversized view");
+        var resources = Snowfield.GenerateResources(Snowfield.DefaultSeed);
+        var again = Snowfield.GenerateResources(Snowfield.DefaultSeed);
+        var different = Snowfield.GenerateResources(Snowfield.DefaultSeed + 1);
+        bool same = true, differs = false, valid = resources.Length == Snowfield.ResourceCount;
+        for (int i = 0; i < resources.Length; i++)
+        {
+            var site = resources[i];
+            same &= site.X == again[i].X && site.Y == again[i].Y && site.IsWood == again[i].IsWood;
+            differs |= site.X != different[i].X || site.Y != different[i].Y || site.IsWood != different[i].IsWood;
+            valid &= site.X >= -50 + i % 6 * 20 && site.X <= -42 + i % 6 * 20 &&
+                     site.Y >= (i < 6 ? 23 : -34) && site.Y <= (i < 6 ? 31 : -26);
+        }
+        Expect(same && differs && valid, "seeded resources repeat, vary by seed and stay in separate map cells");
+        var zero = Snowfield.GenerateResources(0);
+        Expect(zero[0].X == -43 && zero[0].Y == 31 && zero[0].IsWood == false,
+            "resource generator has a stable seed-zero reference");
         var tank = new FuelTransfer(stock: 3, capacity: 2);
         var a = tank.AssignCarrier();
         var b = tank.AssignCarrier();

@@ -7,7 +7,7 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#263b40;color:#eaf2ef}header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.4rem;background:#182b30}h1{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;margin:0}p{margin:.3rem 0 0;color:#b7ccca;font-size:.85rem}button{border:1px solid #829d9b;background:#314c50;color:#fff;border-radius:4px;padding:.5rem .8rem;cursor:pointer}main{height:calc(100vh - 78px);min-height:300px;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.legend{position:absolute;bottom:1rem;left:1rem;background:#1c3438df;padding:.7rem 1rem;border-radius:4px;font-size:.8rem;line-height:1.5;pointer-events:none}@media(max-width:600px){header{padding:.7rem}main{height:calc(100vh - 72px)}}
 </style>
 <header><div><h1>Last Ember / Snowfield</h1><p>Polar rail depot · offline map preview</p></div><button id="reset">Reset view</button></header>
-<main><canvas id="map" aria-label="Snowfield map. Drag to pan; use the mouse wheel to zoom."></canvas><div class="legend">Drag to pan · scroll to zoom<br>WASD / arrow keys to move</div></main>
+<main><canvas id="map" aria-label="Snowfield map. Drag to pan; use the mouse wheel to zoom."></canvas><div class="legend">Drag to pan · scroll to zoom<br>WASD / arrow keys to move<br>Seed 12345 · green: wood · gray: coal</div></main>
 <script>
 // Kept in the same draw order and world coordinates as Assets/Simulation/Snowfield.cs.
 const shapes = [
@@ -17,6 +17,17 @@ const shapes = [
 [6,10,14,12,'#a6b8af'],[6,13,16,7,'#6b8988'],[6,16,16,1.5,'#f4f7ef'],
 [28,-7,25,6,'#566f75'],[28,-5,25,1.5,'#f0f5ef'],[14,-7,5,6,'#bd8062'],
 [-48,25,5,5,'#71928d'],[-39,31,4,4,'#71928d'],[40,27,6,6,'#71928d'],[49,20,4,4,'#71928d'],[-46,-27,6,6,'#71928d'],[-36,-31,4,4,'#71928d'],[48,-28,5,5,'#71928d']];
+// Mirrors Snowfield.GenerateResources with unsigned 32-bit arithmetic.
+function generateResources(seed){
+ let state=seed>>>0, sites=[];
+ const next=()=>state=(Math.imul(state,1664525)+1013904223)>>>0;
+ for(let i=0;i<12;i++){
+  const x=-50+(i%6)*20+next()%9, y=(i<6?23:-34)+next()%9;
+  sites.push([x,y,2,2,(next()&1)===0?'#385d50':'#48545a']);
+ }
+ return sites;
+}
+shapes.push(...generateResources(12345));
 const canvas=document.querySelector('#map'), ctx=canvas.getContext('2d');
 let x=0,y=0,zoom=30,drag=null,keys=new Set(),last=0;
 function clamp(v,limit){return Math.max(-limit,Math.min(limit,v))}

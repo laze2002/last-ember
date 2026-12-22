@@ -24,6 +24,14 @@ With the .NET 8 SDK installed, run `./scripts/check.sh` from the repository root
 The checks cover competing carriers, missing repairs, an empty train, last-second departures and
 the final outcome after a time step crosses the deadline.
 
+## Seeded resources
+
+The snowfield creates 12 visual wood and coal sites from a 32-bit integer seed.
+The same seed always produces the same positions and types, independently of
+Unity's random state. Set the Seed field on the SnowfieldView component before
+entering Play mode; the default is 12345. The offline preview shows that default
+layout. Resource sites are visual markers and do not yet support collection.
+
 ## Unity
 
 Open the repository root with Unity 6000.0.62f1. Unity Package Manager needs

@@ -6,6 +6,7 @@ namespace LastEmber.World
     // Add to an empty scene; geometry is built at play time.
     public sealed class SnowfieldView : MonoBehaviour
     {
+        [SerializeField] int seed = Snowfield.DefaultSeed;
         Camera view;
         Material material;
         Vector3 dragStart;
@@ -32,6 +33,21 @@ namespace LastEmber.World
                 properties.SetColor("_Color", color);
                 renderer.SetPropertyBlock(properties);
                 layer++;
+            }
+            foreach (var site in Snowfield.GenerateResources(seed))
+            {
+                var tile = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                tile.name = site.IsWood ? "Wood resource" : "Coal resource";
+                tile.transform.SetParent(transform, false);
+                tile.transform.localPosition = new Vector3(site.X, site.Y, -layer++ * 0.01f);
+                tile.transform.localScale = new Vector3(2, 2, 1);
+                Destroy(tile.GetComponent<Collider>());
+                var renderer = tile.GetComponent<Renderer>();
+                renderer.sharedMaterial = material;
+                var properties = new MaterialPropertyBlock();
+                ColorUtility.TryParseHtmlString(site.IsWood ? "#385d50" : "#48545a", out var color);
+                properties.SetColor("_Color", color);
+                renderer.SetPropertyBlock(properties);
             }
             var cameraObject = new GameObject("Snowfield camera");
             cameraObject.transform.SetParent(transform, false);

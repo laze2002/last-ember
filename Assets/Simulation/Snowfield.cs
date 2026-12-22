@@ -10,6 +10,13 @@ namespace LastEmber.Simulation
         { X = x; Y = y; Width = width; Height = height; Color = color; }
     }
 
+    public readonly struct ResourceSite
+    {
+        public readonly int X, Y;
+        public readonly bool IsWood;
+        public ResourceSite(int x, int y, bool isWood) { X = x; Y = y; IsWood = isWood; }
+    }
+
     // Coordinates are centered on the map, in world units. Later shapes overlay earlier ones.
     public static class Snowfield
     {
@@ -39,6 +46,32 @@ namespace LastEmber.Simulation
             new SnowShape(-36, -31, 4, 4, "#71928d"),
             new SnowShape(48, -28, 5, 5, "#71928d")
         };
+
+        public const int DefaultSeed = 12345;
+        public const int ResourceCount = 12;
+
+        // Fixed-width arithmetic keeps layouts independent of runtime and Unity random state.
+        public static ResourceSite[] GenerateResources(int seed)
+        {
+            var result = new ResourceSite[ResourceCount];
+            uint state = unchecked((uint)seed);
+            for (int i = 0; i < result.Length; i++)
+            {
+                // One site per cell, in two bands clear of the station and railway.
+                int column = i % 6, row = i / 6;
+                int x = -50 + column * 20 + (int)(Next(ref state) % 9);
+                int y = (row == 0 ? 23 : -34) + (int)(Next(ref state) % 9);
+                bool isWood = (Next(ref state) & 1) == 0;
+                result[i] = new ResourceSite(x, y, isWood);
+            }
+            return result;
+        }
+
+        static uint Next(ref uint state)
+        {
+            state = unchecked(state * 1664525u + 1013904223u);
+            return state;
+        }
 
         public static float Zoom(float current, float wheel) => Math.Max(MinZoom, Math.Min(MaxZoom, current - wheel * 3));
         public static float ClampCenter(float center, float mapSize, float halfView)
