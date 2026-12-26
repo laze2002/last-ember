@@ -34,6 +34,22 @@ class Checks
         var zero = Snowfield.GenerateResources(0);
         Expect(zero[0].X == -43 && zero[0].Y == 31 && zero[0].IsWood == false,
             "resource generator has a stable seed-zero reference");
+        var path = Pathfinder.Find(-41, 9, -7, 9, Snowfield.DefaultSeed);
+        bool clear = path.Length > 0;
+        float px = -41, py = 9;
+        foreach (var point in path)
+        {
+            clear &= !Pathfinder.Blocked(point.X, point.Y, Snowfield.DefaultSeed) &&
+                     Math.Abs(point.X - px) + Math.Abs(point.Y - py) == 2;
+            px = point.X; py = point.Y;
+        }
+        Expect(clear && px == -7 && py == 9 && path.Length > 17,
+            "route goes around the station using clear adjacent cells");
+        Expect(Pathfinder.Find(-1, 1, -24, 9, Snowfield.DefaultSeed).Length == 0 &&
+               Pathfinder.Find(-1, 1, 100, 9, Snowfield.DefaultSeed).Length == 0,
+            "blocked and out-of-map destinations are rejected");
+        Expect(Pathfinder.Find(-1, 1, -1, 1, Snowfield.DefaultSeed).Length == 0,
+            "destination in current cell requires no movement");
         var tank = new FuelTransfer(stock: 3, capacity: 2);
         var a = tank.AssignCarrier();
         var b = tank.AssignCarrier();

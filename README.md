@@ -57,3 +57,12 @@ larger than the map. Save the generated scene if you want to keep it. The camera
 uses Unity's legacy Input Manager (enable it or Both in Active Input Handling).
 The snowfield is a visual prototype and is not yet connected to the simulation.
 Unity import, rendering, and input have not been verified in an editor.
+
+## Survivor movement
+
+In the snowfield Play mode, right-click a clear location to send the survivor
+around buildings, the train, trees and resource markers. A blocked or unreachable
+destination stops the current route. The survivor swings its arms and legs while
+walking and returns to an idle pose when stopped. Movement is a visual prototype;
+it is not yet connected to the fuel simulation. Unity import, rendering, animation
+and input have not been verified because the Unity editor is unavailable.
